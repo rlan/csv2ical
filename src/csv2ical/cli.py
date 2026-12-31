@@ -14,8 +14,13 @@ from icalendar import Calendar, Event
 @click.command()
 @click.argument("csv_name", type=click.Path(exists=True))
 @click.argument("ics_name", type=click.Path())
+@click.option(
+    "--fill-missing-times",
+    is_flag=True,
+    help="Fill blank times on same-date rows as all-day or one-hour events.",
+)
 @click.version_option()
-def main(csv_name: str, ics_name: str):
+def main(csv_name: str, ics_name: str, fill_missing_times: bool = False):
     """Convert a CSV file to an ICS file.
 
     Convert a CSV file with event details to an iCalendar ICS file,
@@ -39,10 +44,20 @@ def main(csv_name: str, ics_name: str):
             if n == 0:
                 continue
             summary = row[0]
-            start = " ".join([row[1].strip(), row[2].strip()])
-            dtstart = datetime.datetime.strptime(start, "%Y-%m-%d %H:%M")
-            end = " ".join([row[3].strip(), row[4].strip()])
-            dtend = datetime.datetime.strptime(end, "%Y-%m-%d %H:%M")
+            start_date, start_time, end_date, end_time = (
+                cell.strip() for cell in row[1:5]
+            )
+            fill = fill_missing_times and start_date == end_date and not end_time
+            start_clock = "00:00" if fill and not start_time else start_time
+            dtstart = datetime.datetime.strptime(
+                f"{start_date} {start_clock}", "%Y-%m-%d %H:%M"
+            )
+            if fill:
+                dtend = dtstart + datetime.timedelta(hours=1 if start_time else 24)
+            else:
+                dtend = datetime.datetime.strptime(
+                    f"{end_date} {end_time}", "%Y-%m-%d %H:%M"
+                )
             description = row[5].strip()
             location = row[6].strip()
 

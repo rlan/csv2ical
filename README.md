@@ -50,6 +50,7 @@ Usage: csv2ical [OPTIONS] CSV_NAME ICS_NAME
   ICS_NAME is the resulting iCalendar ICS file.
 
 Options:
+  --fill-missing-times  Fill blank times on same-date rows as all-day or one-hour events.
   --version  Show the version and exit.
   --help     Show this message and exit.
 ```
@@ -68,7 +69,9 @@ Example:
 
 An all-day event starts at midnight and ends at the midnight of the next day. Although `sample.csv` contains only all-day events, e.g. birthdays, any shorter events, e.g. meetings, would also work.
 
-The names in the CSV header row is documentation. It tells the author of the CSV file which column to write the event details. Editing that row has no effect on the output ICS file, but **do not** omit it.
+Keep the header and all seven columns in the order shown above. The header labels can change.
+
+By default both time cells are required. Run `csv2ical --fill-missing-times events.csv events.ics` to fill missing times when both dates are the same. Two empty times create an event from midnight to the next midnight. A start time without an end time creates a one-hour event, even across midnight. Other rows still require both times.
 
 
 Reproduce [`sample.ics`](sample.ics):
